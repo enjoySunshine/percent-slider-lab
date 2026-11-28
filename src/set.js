@@ -3,6 +3,7 @@ import getColor from "./getColor.js";
 import get from "./get.js";
 import getAll from "./getAll.js";
 import setAll from "./setAll.js";
+import resolveCoordValue from "./resolveCoordValue.js";
 import { type } from "./util.js";
 
 /** @import { ColorTypes, PlainColorObject, Ref } from "./types.js" */
@@ -12,13 +13,13 @@ import { type } from "./util.js";
  * @overload
  * @param {ColorTypes} color
  * @param {Ref} prop
- * @param {number | ((coord: number) => number)} value
+ * @param {number | string | ((coord: number) => number)} value
  * @returns {PlainColorObject}
  */
 /**
  * @overload
  * @param {ColorTypes} color
- * @param {Record<string, number | ((coord: number) => number)>} props
+ * @param {Record<string, number | string | ((coord: number) => number)>} props
  * @returns {PlainColorObject}
  */
 export default function set (color, prop, value) {
@@ -37,10 +38,12 @@ export default function set (color, prop, value) {
 		}
 
 		if (prop === "alpha") {
-			color.alpha = value;
+			// Alpha is always in the [0, 1] range, so percentages are fractions of 1
+			color.alpha = resolveCoordValue(value);
 		}
 		else {
-			let { space, index } = ColorSpace.resolveCoord(prop, color.space);
+			let { space, index, ...coordMeta } = ColorSpace.resolveCoord(prop, color.space);
+			value = resolveCoordValue(value, coordMeta);
 			let coords = getAll(color, space);
 			coords[index] = value;
 			setAll(color, space, coords);

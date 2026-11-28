@@ -121,12 +121,12 @@ declare namespace Color {
 	export function set (
 		color: ColorTypes,
 		prop: Ref,
-		value: number | ((coord: number) => number),
+		value: number | string | ((coord: number) => number),
 	): Color;
 	// prettier-ignore
 	export function set (
 		color: ColorTypes,
-		props: Record<string, number | ((coord: number) => number)>,
+		props: Record<string, number | string | ((coord: number) => number)>,
 	): Color;
 	// prettier-ignore
 	export function setAll (color: ColorTypes, coords: Coords, alpha?: number): Color;
@@ -195,8 +195,8 @@ declare class Color extends SpaceAccessors implements PlainColorObject {
 
 	// Must be manually defined due to overloads
 	// These should always match the signature of the original function
-	set (prop: Ref, value: number | ((coord: number) => number)): Color;
-	set (props: Record<string, number | ((coord: number) => number)>): Color;
+	set (prop: Ref, value: number | string | ((coord: number) => number)): Color;
+	set (props: Record<string, number | string | ((coord: number) => number)>): Color;
 	setAll (coords: Coords, alpha?: number): Color;
 	setAll (space: string | ColorSpace, coords: Coords, alpha?: number): Color;
 	toGamut (options?: ToGamutOptions): Color;

@@ -223,6 +223,84 @@ export default {
 					},
 					expect: [13, 0.5],
 				},
+				{
+					name: "color.set(coordId, percentage string)",
+					run () {
+						let color = new Color("oklch", [0.7, 0.1, 30]);
+						color.set("l", "50%");
+						color.set("c", "50%");
+						return color.to("srgb").coords;
+					},
+					expect: [0.7309784657, 0.05233030977, 0.002808198685],
+				},
+				{
+					name: "color.set(coordId, percentage string) stores resolved numbers",
+					run () {
+						let color = new Color("oklch", [0.7, 0.1, 30]);
+						color.set("l", "50%");
+						color.set("c", "50%");
+						return color.coords;
+					},
+					expect: [0.5, 0.2, 30],
+				},
+				{
+					name: "percentage strings are idempotent",
+					run () {
+						let color = new Color("oklch", [0.7, 0.1, 30]);
+						color.set("l", "50%");
+						color.set("c", "50%");
+						color.set("l", "50%");
+						color.set("c", "50%");
+						return color.coords;
+					},
+					expect: [0.5, 0.2, 30],
+				},
+				{
+					name: "color.set(coordId, percentage string) on Lab a/b",
+					run () {
+						let color = new Color("lab", [50, 0, 0]);
+						color.set("a", "50%");
+						color.set("b", "-50%");
+						return color.coords;
+					},
+					expect: [50, 62.5, -62.5],
+				},
+				{
+					name: "color.set(coordId, percentage string) on hsl lightness",
+					run () {
+						let color = new Color("hsl", [200, 80, 40]);
+						color.set("l", "50%");
+						return color.to("srgb").coords;
+					},
+					expect: [0.1, 0.6333333333, 0.9],
+				},
+				{
+					name: "color.set('alpha', percentage string)",
+					run () {
+						let color = this.data.red.clone();
+						color.set("alpha", "50%");
+						return color.alpha;
+					},
+					expect: 0.5,
+				},
+				{
+					name: "color.space.coordId = percentage string",
+					run () {
+						let color = new Color("oklch", [0.7, 0.1, 30]);
+						color.oklch.c = "50%";
+						return color.coords;
+					},
+					expect: [0.7, 0.2, 30],
+				},
+				{
+					name: "color.setAll(percentage strings)",
+					run () {
+						let color = new Color("oklch", [0.7, 0.1, 30]);
+						color.setAll(["50%", "50%", 30]);
+						return color.coords;
+					},
+					expect: [0.5, 0.2, 30],
+				},
 			],
 		},
 	],

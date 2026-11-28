@@ -11,6 +11,7 @@ import hooks from "./hooks.js";
 import defaults from "./defaults.js";
 import ColorSpace from "./ColorSpace.js";
 import { WHITES } from "./adapt.js";
+import resolveCoordValue, { resolveCoords } from "./resolveCoordValue.js";
 import {
 	getColor,
 	tryColor,
@@ -81,10 +82,44 @@ export default class Color {
 			configurable: true, // see note in https://262.ecma-international.org/8.0/#sec-proxy-object-internal-methods-and-internal-slots-get-p-receiver
 		});
 
-		this.coords = coords ? coords.slice() : [0, 0, 0];
+		Object.defineProperty(this, "_coords", {
+			value: undefined,
+			writable: true,
+			enumerable: false,
+			configurable: true,
+		});
 
-		// Clamp alpha to [0, 1]
-		this.alpha = util.isNone(alpha) ? alpha : alpha === undefined ? 1 : util.clamp(0, alpha, 1);
+		Object.defineProperty(this, "coords", {
+			get: () => this._coords,
+			set: value => {
+				this._coords = resolveCoords(this.space, value ? value.slice() : [0, 0, 0]);
+			},
+			enumerable: true,
+			configurable: true,
+		});
+
+		this.coords = coords ? coords : [0, 0, 0];
+
+		// Alpha is always in the [0, 1] range, so percentages are fractions of 1
+		Object.defineProperty(this, "_alpha", {
+			value: undefined,
+			writable: true,
+			enumerable: false,
+			configurable: true,
+		});
+
+		Object.defineProperty(this, "alpha", {
+			get: () => this._alpha,
+			set: value => {
+				value = resolveCoordValue(value);
+				// Clamp alpha to [0, 1]
+				this._alpha = util.isNone(value) ? value : util.clamp(0, value, 1);
+			},
+			enumerable: true,
+			configurable: true,
+		});
+
+		this.alpha = alpha === undefined ? 1 : alpha;
 
 		// Define getters and setters for each coordinate
 		for (let id in this.space.coords) {

@@ -1,5 +1,6 @@
 import ColorSpace from "./ColorSpace.js";
 import getColor from "./getColor.js";
+import resolveCoordValue, { resolveCoords } from "./resolveCoordValue.js";
 
 /** @import { ColorTypes, Coords, PlainColorObject } from "./types.js" */
 
@@ -29,10 +30,12 @@ export default function setAll (color, space, coords, alpha) {
 	}
 
 	space = ColorSpace.get(space); // Make sure we have a ColorSpace object
-	color.coords = space === color.space ? coords.slice() : space.to(color.space, coords);
+	coords = resolveCoords(space, coords);
+	color.coords = space === color.space ? coords : space.to(color.space, coords);
 
 	if (alpha !== undefined) {
-		color.alpha = alpha;
+		// Alpha is always in the [0, 1] range, so percentages are fractions of 1
+		color.alpha = resolveCoordValue(alpha);
 	}
 
 	return color;
